@@ -24,17 +24,3 @@ class BaselineClassifier(nn.Module):
 
         return self.linear(x)  # (batch, numcls) logits, no softmax
 
-
-if __name__ == "__main__":
-    from data_trf import load_imdb
-
-    (x_train, y_train), (x_val, y_val), (i2w, w2i), numcls = load_imdb(final=False)
-
-    # vocab size = number of distinct tokens = len(i2w)
-    model = BaselineClassifier(vocab_size=len(i2w), numcls=numcls, emb=300)
-
-    batch = torch.randint(0, len(i2w), (4, 17), dtype=torch.long)
-    for pool in ("mean", "max", "select"):
-        model.pool = pool
-        out = model(batch)
-        print(pool, out.shape, out.dtype)

@@ -1,7 +1,4 @@
 import torch
-from data_trf import load_imdb
-
-(x_train, y_train), (x_val, y_val), (i2w, w2i), numcls = load_imdb(final=False)
 
 
 def pad_batch(batch, pad_idx):
@@ -33,12 +30,3 @@ def make_batches(x, y, limit, pad_idx):
             batches_y.append(torch.tensor(batch_y, dtype=torch.long))
 
     return batches_x, batches_y
-
-
-limit = max(len(seq) for seq in x_train)
-batched_x_train, batched_y_train = make_batches(x_train, y_train, limit, w2i[".pad"])
-
-print(len(batched_x_train), len(batched_y_train))
-print(batched_x_train[0].shape, batched_y_train[0].shape)
-print(batched_x_train[-1].shape, batched_y_train[-1].shape)
-print(batched_x_train[0][-3:])
