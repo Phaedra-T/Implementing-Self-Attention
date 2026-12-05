@@ -1,5 +1,6 @@
 from Q2 import BaselineClassifier
 import torch
+import matplotlib.pyplot as plt
 from data_trf import load_imdb, load_imdb_synth, load_xor
 from Q1 import make_batches
 
@@ -51,12 +52,24 @@ def evaluate(x, y, model):
     return total_acc
 
 
+def plot_accuracy(accuracy_history):
+    for name, accuracies in accuracy_history.items():
+        epochs = range(1, len(accuracies) + 1)
+        plt.plot(epochs, accuracies, label=name)
 
+    plt.xlabel("Epoch")
+    plt.ylabel("Validation accuracy")
+    plt.title("Validation accuracy by dataset")
+    plt.legend()
+    plt.tight_layout()
+    plt.show()
+
+
+accuracy_history = {name: [] for name in datasets}
 
 for name , loader in datasets.items():
     (x_train, y_train), (x_val, y_val), (i2w, w2i), numcls = loader()
-    print(f"/n Training on {name} data")
-
+    print(f"Training on {name} data")
 
     model = BaselineClassifier(vocab_size=len(i2w), numcls=numcls, emb=300, pool=param_set["pool"])
     limit = max(len(s) for s in x_train + x_val)
@@ -73,5 +86,7 @@ for name , loader in datasets.items():
 
         acc = evaluate(batch_x_val, batch_y_val, model)
         print(f"Accuracy: {acc}")
+        accuracy_history[name].append(acc)
 
+plot_accuracy(accuracy_history)
 

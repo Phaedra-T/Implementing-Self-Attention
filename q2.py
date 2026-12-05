@@ -12,15 +12,12 @@ class BaselineClassifier(nn.Module):
         self.linear = nn.Linear(emb, numcls)
 
     def forward(self, x):
-        x = self.embedding(x)  # (batch, time, emb)
-
+        x = self.embedding(x)  
         if self.pool == "mean":
             x = x.mean(dim=1)
         elif self.pool == "max":
             x = x.max(dim=1).values
         else:  # select
             x = x[:, 0, :]
-        # x: (batch, emb)
 
-        return self.linear(x)  # (batch, numcls) logits, no softmax
-
+        return self.linear(x)  
