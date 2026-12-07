@@ -34,13 +34,13 @@ class MultiHeadAttentionClassifier(nn.Module):
         v = v.reshape(v.size(0), v.size(1), hemb, self.heads).transpose(1,2)
 
         #self-attention
-        w = q @ k.transpose(1,3)
+        w = q @ k.transpose(2,3)
         W = w.masked_fill(padding_mask.unsqueeze(1).unsqueeze(2), float("-inf"))
         W = W / math.sqrt(hemb)
         W = torch.softmax(W, dim = -1)
-        y = W @ v.transpose(1,3)
+        y = W @ v
 
-        y = y.transpose(1,2).reshape(y.size(0), y.size(1), -1)
+        y = y.transpose(1,2).reshape(y.size(0), y.size(2), -1)
 
         y = y.masked_fill(padding_mask.unsqueeze(-1),float("-inf"))
 
