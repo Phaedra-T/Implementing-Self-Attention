@@ -13,8 +13,7 @@ best_params = optimizer_function(MultiHeadAttentionClassifier)
 
 param_set = {
     "imdb": {
-        "lr": 0.01,
-        "batch_size": 32
+        **best_params["imdb"]
     },
     "imdb_synth": {
         **best_params["imdb_synth"]

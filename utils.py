@@ -1,10 +1,11 @@
 import torch
 import matplotlib.pyplot as plt
-from data_trf import load_imdb_synth, load_xor
+from data_trf import load_imdb,load_imdb_synth, load_xor
 from Q1 import make_batches
 import optuna
 
 datasets = {
+    "imdb": load_imdb,
     "imdb_synth": load_imdb_synth,
     "xor": load_xor,
 }
@@ -61,7 +62,7 @@ def objective(trial, model_id, x_train, y_train, x_val, y_val, vocab_size, numcl
 
     best_acc = 0
 
-    for epoch in range(100):
+    for epoch in range(100): #maybe try less epochs for speed
 
         train(batch_x, batch_y, model, optimizer)
         acc = evaluate(batch_x_val, batch_y_val, model)
@@ -125,11 +126,11 @@ def optimizer_function(model_id):
 
     best_params = {}
 
-    for name in ["imdb_synth", "xor"]:
+    for name, loader in datasets.items():
 
         print(f"\nOptimizing hyperparameters for {name}")
 
-        (x_train, y_train), (x_val, y_val), (i2w, w2i), numcls = datasets[name]()
+        (x_train, y_train), (x_val, y_val), (i2w, w2i), numcls = loader()
 
         study = optuna.create_study(
             direction="maximize",

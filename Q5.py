@@ -8,18 +8,20 @@ datasets = {
     "imdb_synth": load_imdb_synth,
     "xor": load_xor,
 }
-best_params = optimizer_function(SimpleSelfAttentionClassifier)
+#best_params = optimizer_function(SimpleSelfAttentionClassifier)
 
 param_set = {
     "imdb": {
-        "lr": 0.01,
-        "batch_size": 32
+        "lr": 0.003,
+        "batch_size": 16
     },
     "imdb_synth": {
-        **best_params["imdb_synth"]
+       "lr": 0.006,
+        "batch_size": 4
     },
     "xor": {
-        **best_params["xor"]
+        "lr": 0.004,
+        "batch_size": 16
     }
 }
 
