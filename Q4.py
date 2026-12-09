@@ -3,7 +3,7 @@ import torch.nn as nn
 
 class SimpleSelfAttentionClassifier(nn.Module):
 
-    def __init__(self, vocab_size, numcls, pad_idx, emb=300):
+    def __init__(self, vocab_size, numcls, pad_idx, emb=300, seq_len=None):
         super().__init__()
 
         self.pad_idx = pad_idx

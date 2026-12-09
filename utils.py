@@ -49,11 +49,13 @@ def objective(trial, model_id, x_train, y_train, x_val, y_val, vocab_size, numcl
     batch_x_val, batch_y_val = prepare_batches(
         x_val, y_val, batch_size, pad_idx
     )
+    seq_len = max(len(seq) for seq in x_train + x_val)
 
     # Create a new model for this trial
     model = model_id(
         vocab_size=vocab_size,
         numcls=numcls,
+        seq_len=seq_len,
         pad_idx=pad_idx,
         emb=300
     )
@@ -122,11 +124,13 @@ def plot_accuracy(accuracy_history):
     plt.tight_layout()
     plt.show()
 
-def optimizer_function(model_id):
+def optimizer_function(model_id, dataset_loaders=None):
 
     best_params = {}
+    if dataset_loaders is None:
+        dataset_loaders = datasets
 
-    for name, loader in datasets.items():
+    for name, loader in dataset_loaders.items():
 
         print(f"\nOptimizing hyperparameters for {name}")
 
@@ -161,4 +165,4 @@ def optimizer_function(model_id):
         print(f"Best validation accuracy: {study.best_value}")
         print(f"Best hyperparameters: {study.best_params}")
 
-        return best_params
+    return best_params
