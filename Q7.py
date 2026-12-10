@@ -13,19 +13,19 @@ best_params = optimizer_function(MultiHeadAttentionClassifier)
 
 param_set = {
     "imdb": {
-        **best_params["imdb"]
+        **best_params["imdb"],
     },
     "imdb_synth": {
-        **best_params["imdb_synth"]
+        **best_params["imdb_synth"],
     },
     "xor": {
-        **best_params["xor"]
+        **best_params["xor"],
     }
 }
 
 accuracy_history = {name: [] for name in datasets}
 
-epochs = 100
+epochs = 20
 
 for name, loader in datasets.items():
 

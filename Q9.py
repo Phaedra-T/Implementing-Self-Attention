@@ -24,9 +24,10 @@ class MultiHeadAttention(nn.Module):
 
         hemb = q.size(-1) // self.heads
 
-        q = q.reshape(q.size(0), q.size(1), hemb, self.heads).transpose(1,2)
-        k = k.reshape(k.size(0), k.size(1), hemb, self.heads).transpose(1,2)
-        v = v.reshape(v.size(0), v.size(1), hemb, self.heads).transpose(1,2)
+        q = q.reshape(q.size(0), q.size(1), hemb, self.heads).transpose(1, 2).transpose(1, 3)
+        k = k.reshape(k.size(0), k.size(1), hemb, self.heads).transpose(1, 2).transpose(1, 3)
+        v = v.reshape(v.size(0), v.size(1), hemb, self.heads).transpose(1, 2).transpose(1, 3)
+
 
         #self-attention
         w = q @ k.transpose(2,3)
@@ -114,23 +115,29 @@ dataset = {
     "imdb": load_imdb,
 }
 
-accuracy_history = []
+best_params = optimizer_function(Transformer, dataset)
+
+param_set = {
+    "imdb": {
+        **best_params["imdb"]
+    }
+}
+
+accuracy_history = {"imdb": []}
 epochs = 100
 
 (x_train, y_train), (x_val, y_val), (i2w, w2i), numcls = load_imdb()
 seq_len = max(len(seq) for seq in x_train + x_val)
 
-print(f"\nFinding best parameters for IMDB data")
-
-best_params = optimizer_function(Transformer, dataset)
-params = best_params["imdb"]
+params = param_set["imdb"]
 
 model = Transformer(len(i2w),numcls, seq_len, pad_idx=w2i[".pad"], emb=300, head=6)
 
 batch_x, batch_y = prepare_batches(x_train, y_train, params["batch_size"], w2i[".pad"])
 batch_x_val, batch_y_val = prepare_batches( x_val, y_val, params["batch_size"], w2i[".pad"])
 optimizer = torch.optim.Adam(model.parameters(), lr=params["lr"])
-
+print("Longest batch:", max(batch.shape[1] for batch in batch_x))
+print("Shortest batch:", min(batch.shape[1] for batch in batch_x))
 print(f"Training on IMDB data")
 for epoch in range(epochs):
     print(f"Epoch {epoch + 1}")
@@ -139,6 +146,6 @@ for epoch in range(epochs):
 
     acc = evaluate(batch_x_val, batch_y_val, model)
     print(f"Accuracy: {acc}")
-    accuracy_history.append(acc)
+    accuracy_history["imdb"].append(acc)
 
 plot_accuracy(accuracy_history)

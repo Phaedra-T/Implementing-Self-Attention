@@ -55,7 +55,7 @@ def objective(trial, model_id, x_train, y_train, x_val, y_val, vocab_size, numcl
     model = model_id(
         vocab_size=vocab_size,
         numcls=numcls,
-        seq_len=seq_len,
+        #seq_len=seq_len,
         pad_idx=pad_idx,
         emb=300
     )
@@ -64,10 +64,12 @@ def objective(trial, model_id, x_train, y_train, x_val, y_val, vocab_size, numcl
 
     best_acc = 0
 
-    for epoch in range(100): #maybe try less epochs for speed
+    for epoch in range(5): #maybe try less epochs for speed
+        print(f"Epoch {epoch + 1}")
 
         train(batch_x, batch_y, model, optimizer)
         acc = evaluate(batch_x_val, batch_y_val, model)
+        print(f"Validation accuracy: {acc}")
 
         best_acc = max(best_acc, acc)
 
@@ -87,6 +89,7 @@ def train(x, y, model, optimizer):
 
     for i in range(len(x)):
         optimizer.zero_grad()
+
         output = model(x[i])
         loss = torch.nn.functional.cross_entropy(output,y[i])
 
@@ -157,7 +160,7 @@ def optimizer_function(model_id, dataset_loaders=None):
                 numcls,
                 w2i[".pad"]
             ),
-            n_trials=20
+            n_trials=10
         )
 
         best_params[name] = study.best_params

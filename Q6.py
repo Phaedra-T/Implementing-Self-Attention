@@ -29,20 +29,22 @@ class MultiHeadAttentionClassifier(nn.Module):
 
         hemb = q.size(-1) // self.heads
 
-        q = q.reshape(q.size(0), q.size(1), hemb, self.heads).transpose(1,2)
-        k = k.reshape(k.size(0), k.size(1), hemb, self.heads).transpose(1,2)
-        v = v.reshape(v.size(0), v.size(1), hemb, self.heads).transpose(1,2)
+        q = q.reshape(q.size(0), q.size(1), hemb, self.heads).transpose(1, 2).transpose(1, 3)
+        k = k.reshape(k.size(0), k.size(1), hemb, self.heads).transpose(1, 2).transpose(1, 3)
+        v = v.reshape(v.size(0), v.size(1), hemb, self.heads).transpose(1, 2).transpose(1, 3)
+
 
         #self-attention
         w = q @ k.transpose(2,3)
+        w = w / math.sqrt(hemb)
         W = w.masked_fill(padding_mask.unsqueeze(1).unsqueeze(2), float("-inf"))
-        W = W / math.sqrt(hemb)
         W = torch.softmax(W, dim = -1)
         y = W @ v
 
-        y = y.transpose(1,2).reshape(y.size(0), y.size(2), -1)
+        y = y.transpose(1, 2)
+        y = y.reshape(y.size(0), y.size(1), -1)
 
-        y = y.masked_fill(padding_mask.unsqueeze(-1),float("-inf"))
+        #y = y.masked_fill(padding_mask.unsqueeze(-1),float("-inf"))
 
         #Select pooling
         y = y[:, 0, :]
