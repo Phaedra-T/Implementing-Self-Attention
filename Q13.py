@@ -66,9 +66,8 @@ def evaluate(test, model, batch_size, L, num_batches):
             target = batch[:,-1]
 
             output = model(input)
-            logits = output[:, -1, :]
 
-            loss = F.cross_entropy(logits, target, reduction='sum')
+            loss = F.cross_entropy(output.transpose(1, 2), target, reduction='sum')
             loss = loss / target.numel()
             loss_bits = loss / math.log(2)
             total_loss += loss_bits.item()
