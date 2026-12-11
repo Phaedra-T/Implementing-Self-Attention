@@ -17,7 +17,7 @@ class BaselineClassifier(nn.Module):
             x = x.mean(dim=1)
         elif self.pool == "max":
             x = x.max(dim=1).values
-        else:  # select
+        elif self.pool == "select":
             x = x[:, 0, :]
 
         return self.linear(x)  
