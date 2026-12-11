@@ -7,7 +7,7 @@ import matplotlib.pyplot as plt
 from data_trf import load_toy
 from Q10 import create_batch
 from Q11 import Transformer
-from Q12 import evaluate
+
 
 def sample(lnprobs, temperature=1.0):
     """
@@ -54,6 +54,27 @@ def create_plots(training_losses, gradient_norms):
     plt.grid()
     plt.show()
 
+def evaluate(test, model, batch_size, L, num_batches):
+    total_loss = 0
+
+    model.eval()
+
+    with torch.no_grad():
+        for i in range(num_batches):
+            batch = create_batch(test, batch_size, L + 1).long()
+            input = batch[:,:-1]
+            target = batch[:,-1]
+
+            output = model(input)
+            logits = output[:, -1, :]
+
+            loss = F.cross_entropy(logits, target, reduction='sum')
+            loss = loss / target.numel()
+            loss_bits = loss / math.log(2)
+            total_loss += loss_bits.item()
+        average_loss = total_loss / num_batches
+
+    return average_loss
 
 S = 16
 L = 256
@@ -63,8 +84,9 @@ heads = 6
 blocks = 6
 batch_size = 32
 steps = 10000
-num_batches = 50000
 n_chars = 100       # Number of characters generated per sample
+num_batches = 50000
+warmup_steps = 1000
 
 (train, test), (i2c, c2i) = load_toy(final=False)
 
@@ -76,9 +98,13 @@ optimizer = torch.optim.Adam(model.parameters(), lr=lr)
 #Training Loop
 training_losses = []
 training_loss = 0.0
-
 gradient_norms = []
 for i in range(num_batches):
+
+    current_lr = lr * min((i + 1) / warmup_steps, 1.0)
+    for param_group in optimizer.param_groups:
+        param_group["lr"] = current_lr
+
     model.train()
     batch = create_batch(train, batch_size, L + 1).long()
 
@@ -88,7 +114,8 @@ for i in range(num_batches):
     optimizer.zero_grad()
     output = model(input)
 
-    loss = F.cross_entropy(output.transpose(1, 2), target)
+    loss = F.cross_entropy(output.transpose(1, 2), target,reduction='sum')
+    loss = loss / target.numel()
     loss.backward()
 
     grad_norm = torch.nn.utils.clip_grad_norm_(model.parameters(), max_norm=1.0)

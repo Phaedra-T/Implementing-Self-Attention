@@ -17,7 +17,7 @@ emb = 300
 heads = 6
 blocks = 6
 batch_size = 32
-lr = 0.0001 #0.001, 0.0003
+lr = 0.001
 
 
 model = Transformer(vocab_size=len(i2c), seq_len=L, blocks=blocks, emb=emb, head=heads)

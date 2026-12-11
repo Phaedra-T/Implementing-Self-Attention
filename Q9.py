@@ -115,12 +115,11 @@ dataset = {
     "imdb": load_imdb,
 }
 
-#best_params = optimizer_function(Transformer, dataset)
+best_params = optimizer_function(Transformer, dataset)
 
 param_set = {
     "imdb": {
-        "lr": 0.003,
-        "batch_size": 8
+        **best_params["imdb"]
     }
 }
 
