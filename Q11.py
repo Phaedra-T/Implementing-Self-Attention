@@ -2,6 +2,8 @@ import torch
 import torch.nn as nn
 import math
 
+from Q10 import create_batch
+
 class MultiHeadAttention(nn.Module):
 
     def __init__(self, emb=300, heads=6):
@@ -74,21 +76,16 @@ class Block(nn.Module):
 
 class Transformer(nn.Module):
 
-    def __init__(self, vocab_size, seq_len, pad_idx, emb=300, head = 6):
+    def __init__(self, vocab_size, seq_len, blocks = 3, emb=300, head = 6):
         super().__init__()
 
         self.vocab_size = vocab_size
         self.seq_len = seq_len
-        self.pad_idx = pad_idx
 
-        self.embedding = nn.Embedding(num_embeddings=vocab_size, embedding_dim=emb, padding_idx=pad_idx,)
+        self.embedding = nn.Embedding(num_embeddings=vocab_size, embedding_dim=emb)
         self.pos_emb = nn.Embedding(num_embeddings = seq_len, embedding_dim = emb)
 
-        self.transformer_blocks = nn.ModuleList([
-                Block(emb, head),
-                Block(emb, head),
-                Block(emb, head)
-            ])
+        self.transformer_blocks = nn.ModuleList([Block(emb, head) for _ in range(blocks)])
         self.linear = nn.Linear(emb, vocab_size)
 
     def forward(self, x):
@@ -105,3 +102,4 @@ class Transformer(nn.Module):
         output = self.linear(x)
 
         return output
+

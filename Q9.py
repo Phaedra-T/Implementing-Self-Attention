@@ -115,16 +115,17 @@ dataset = {
     "imdb": load_imdb,
 }
 
-best_params = optimizer_function(Transformer, dataset)
+#best_params = optimizer_function(Transformer, dataset)
 
 param_set = {
     "imdb": {
-        **best_params["imdb"]
+        "lr": 0.003,
+        "batch_size": 8
     }
 }
 
 accuracy_history = {"imdb": []}
-epochs = 100
+epochs = 20
 
 (x_train, y_train), (x_val, y_val), (i2w, w2i), numcls = load_imdb()
 seq_len = max(len(seq) for seq in x_train + x_val)
@@ -136,8 +137,7 @@ model = Transformer(len(i2w),numcls, seq_len, pad_idx=w2i[".pad"], emb=300, head
 batch_x, batch_y = prepare_batches(x_train, y_train, params["batch_size"], w2i[".pad"])
 batch_x_val, batch_y_val = prepare_batches( x_val, y_val, params["batch_size"], w2i[".pad"])
 optimizer = torch.optim.Adam(model.parameters(), lr=params["lr"])
-print("Longest batch:", max(batch.shape[1] for batch in batch_x))
-print("Shortest batch:", min(batch.shape[1] for batch in batch_x))
+
 print(f"Training on IMDB data")
 for epoch in range(epochs):
     print(f"Epoch {epoch + 1}")

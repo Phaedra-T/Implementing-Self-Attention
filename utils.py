@@ -55,7 +55,7 @@ def objective(trial, model_id, x_train, y_train, x_val, y_val, vocab_size, numcl
     model = model_id(
         vocab_size=vocab_size,
         numcls=numcls,
-        #seq_len=seq_len,
+        seq_len=seq_len,
         pad_idx=pad_idx,
         emb=300
     )
